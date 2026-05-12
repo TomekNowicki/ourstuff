@@ -1,7 +1,9 @@
 package pollub.labs.ourstuff.ui.layouts;
 
 import com.vaadin.flow.router.Layout;
+import com.vaadin.flow.server.VaadinSession;
 
+import pollub.labs.ourstuff.service.TranslationProvider;
 import pollub.labs.ourstuff.ui.views.HomeView;
 import pollub.labs.ourstuff.ui.views.ItemsMineView;
 import pollub.labs.ourstuff.ui.views.ItemsOthersView;
@@ -13,14 +15,68 @@ import pollub.labs.ourstuff.ui.views.UserPulpitView;
 import pollub.labs.ourstuff.ui.views.UsersAllView;
 
 import com.vaadin.flow.component.applayout.AppLayout;
+import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.sidenav.SideNav;
 import com.vaadin.flow.component.sidenav.SideNavItem;
 
+import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.UI;
+import java.util.Locale;
+import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+
 @Layout
 public class MainLayout extends AppLayout {
 
-    public MainLayout() {
+    public MainLayout(TranslationProvider translator) {
+
+        ComboBox<Locale> languageBox = new ComboBox<>();
+        languageBox.setWidth("70px");
+        languageBox.setItems(translator.getProvidedLocales());
+        languageBox.setItemLabelGenerator(locale -> translator.getFlag(locale));
+        languageBox.setValue(UI.getCurrent().getLocale());
+        languageBox.addValueChangeListener(event -> {
+            if (event.getValue() != null) {
+                VaadinSession.getCurrent().setLocale(event.getValue());
+                UI.getCurrent().getPage().reload();
+            }
+        });
+
+        var toolsPanel = new VerticalLayout(
+            languageBox,
+            new DrawerToggle()
+        );
+        toolsPanel.setWidth(null);
+        toolsPanel.setAlignItems(Alignment.START);
+
+        var titlePanel = new VerticalLayout(
+            new H1(getTranslation("appName")),
+            new H2(getTranslation("slogan"))
+        );
+
+        titlePanel.setWidthFull();
+        titlePanel.setAlignItems(Alignment.CENTER);
+
+        var userPanel = new VerticalLayout();
+
+        userPanel.setWidth(null);
+        userPanel.setAlignItems(Alignment.END);
+
+        var header = new HorizontalLayout(toolsPanel, titlePanel, userPanel);
+
+        header.setWidthFull();
+        header.setFlexGrow(1, titlePanel);
+        header.getStyle().set("background-image", "url('public/banner.jpg')");
+        header.getStyle().set("background-size", "cover");
+        header.getStyle().set("background-position", "center");
+        header.getStyle().set("background-repeat", "no-repeat");
+
+        addToNavbar(header);
+        
         anonymousMenu();
         adminMenu();
         standardUserMenu();
