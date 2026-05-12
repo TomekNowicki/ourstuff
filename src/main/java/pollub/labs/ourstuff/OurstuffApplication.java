@@ -6,7 +6,17 @@ import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.page.AppShellConfigurator;
 import com.vaadin.flow.theme.lumo.Lumo;
 
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import pollub.labs.ourstuff.config.PasswordConfiguration;
+import pollub.labs.ourstuff.config.RuleConfiguration;
+import pollub.labs.ourstuff.config.UiConfiguration;
+
 @SpringBootApplication
+@EnableConfigurationProperties({
+    UiConfiguration.class,
+    RuleConfiguration.class,
+    PasswordConfiguration.class
+})
 @StyleSheet(Lumo.STYLESHEET)
 @StyleSheet("styles.css")
 public class OurstuffApplication implements AppShellConfigurator{

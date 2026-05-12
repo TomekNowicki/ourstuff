@@ -3,6 +3,7 @@ package pollub.labs.ourstuff.ui.layouts;
 import com.vaadin.flow.router.Layout;
 import com.vaadin.flow.server.VaadinSession;
 
+
 import pollub.labs.ourstuff.service.TranslationProvider;
 import pollub.labs.ourstuff.ui.views.HomeView;
 import pollub.labs.ourstuff.ui.views.ItemsMineView;
@@ -29,10 +30,15 @@ import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 
+import pollub.labs.ourstuff.config.UiConfiguration;
+
 @Layout
 public class MainLayout extends AppLayout {
 
-    public MainLayout(TranslationProvider translator) {
+    public MainLayout(
+        TranslationProvider translator,
+        UiConfiguration uiConfiguration
+    ) {
 
         ComboBox<Locale> languageBox = new ComboBox<>();
         languageBox.setWidth("70px");
@@ -70,7 +76,7 @@ public class MainLayout extends AppLayout {
 
         header.setWidthFull();
         header.setFlexGrow(1, titlePanel);
-        header.getStyle().set("background-image", "url('public/banner.jpg')");
+        header.getStyle().set("background-image", "url('" + uiConfiguration.banner() + "')");
         header.getStyle().set("background-size", "cover");
         header.getStyle().set("background-position", "center");
         header.getStyle().set("background-repeat", "no-repeat");
