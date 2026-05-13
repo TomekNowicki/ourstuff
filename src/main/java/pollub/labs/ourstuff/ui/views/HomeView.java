@@ -10,19 +10,19 @@ import com.vaadin.flow.component.html.H1;
 
 import lombok.RequiredArgsConstructor;
 import pollub.labs.ourstuff.ui.ViewMode;
-import pollub.labs.ourstuff.ui.components.PhotoUploadFieldFactory;
+import pollub.labs.ourstuff.ui.components.UserFormFactory;
 
 @Route(value = "/", layout = MainLayout.class)
 @PageTitle("OurStuff")
 @RequiredArgsConstructor
 public class HomeView extends VerticalLayout {
 
-    private final PhotoUploadFieldFactory factory;
+    private final UserFormFactory factory;
 
     @PostConstruct
     public void init() {
         add(new H1("HomeView"));
 
-        add(factory.create("Nowe zdjęcie", ViewMode.NEW, ""));
+        add(factory.create(ViewMode.NEW));
     }
 }
