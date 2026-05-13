@@ -38,6 +38,8 @@ dependencies {
 	testAnnotationProcessor("org.projectlombok:lombok")
 
 	implementation("com.googlecode.libphonenumber:libphonenumber:9.0.29")
+
+	implementation("net.coobird:thumbnailator:0.4.21")
 }
 
 dependencyManagement {
