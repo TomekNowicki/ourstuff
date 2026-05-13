@@ -10,23 +10,25 @@ import jakarta.annotation.PostConstruct;
 import com.vaadin.flow.component.html.H1;
 
 import lombok.RequiredArgsConstructor;
-import pollub.labs.ourstuff.ui.components.NotificationFactory;
-import com.vaadin.flow.component.button.Button;
+import pollub.labs.ourstuff.ui.ViewMode;
+import pollub.labs.ourstuff.ui.components.PasswordFieldFactory;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 
 @Route(value = "/", layout = MainLayout.class)
 @PageTitle("OurStuff")
 @RequiredArgsConstructor
 public class HomeView extends VerticalLayout {
 
-    private final NotificationFactory factory;
+    private final PasswordFieldFactory passwordFieldFactory;
 
     @PostConstruct
     public void init() {
         add(new H1("HomeView"));
 
-        add(new Button(
-            "Test",
-            click -> factory.create("To jest notyfikacja testowa").open()
+        add(new HorizontalLayout(
+            passwordFieldFactory.create("Nowe hasło", ViewMode.NEW),
+            passwordFieldFactory.create("Edycja hasła", ViewMode.EDIT)
         ));
+        
     }
 }

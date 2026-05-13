@@ -36,6 +36,8 @@ dependencies {
 	testCompileOnly("org.projectlombok:lombok")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 	testAnnotationProcessor("org.projectlombok:lombok")
+
+	implementation("com.googlecode.libphonenumber:libphonenumber:9.0.29")
 }
 
 dependencyManagement {
