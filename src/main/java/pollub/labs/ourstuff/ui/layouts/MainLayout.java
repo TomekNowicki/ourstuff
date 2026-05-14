@@ -2,8 +2,7 @@ package pollub.labs.ourstuff.ui.layouts;
 
 import com.vaadin.flow.router.Layout;
 import com.vaadin.flow.server.VaadinSession;
-
-
+import com.vaadin.flow.server.auth.AnonymousAllowed;
 import pollub.labs.ourstuff.service.TranslationProvider;
 import pollub.labs.ourstuff.ui.views.HomeView;
 import pollub.labs.ourstuff.ui.views.ItemsMineView;
@@ -14,13 +13,11 @@ import pollub.labs.ourstuff.ui.views.ProfileNewView;
 import pollub.labs.ourstuff.ui.views.ProfileView;
 import pollub.labs.ourstuff.ui.views.UserPulpitView;
 import pollub.labs.ourstuff.ui.views.UsersAllView;
-
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.sidenav.SideNav;
 import com.vaadin.flow.component.sidenav.SideNavItem;
-
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
@@ -29,16 +26,24 @@ import java.util.Locale;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-
 import pollub.labs.ourstuff.config.UiConfiguration;
+import pollub.labs.ourstuff.security.AppSecurityService;
+import pollub.labs.ourstuff.domain.User;
+import pollub.labs.ourstuff.domain.UserRole;
 
 @Layout
+@AnonymousAllowed
 public class MainLayout extends AppLayout {
+
+    private User currentUser;
 
     public MainLayout(
         TranslationProvider translator,
-        UiConfiguration uiConfiguration
+        UiConfiguration uiConfiguration,
+        AppSecurityService securityService
     ) {
+
+        currentUser = securityService.getCurrentUser().orElse(null);
 
         ComboBox<Locale> languageBox = new ComboBox<>();
         languageBox.setWidth("70px");
@@ -83,9 +88,17 @@ public class MainLayout extends AppLayout {
 
         addToNavbar(header);
         
-        anonymousMenu();
-        adminMenu();
-        standardUserMenu();
+        if(currentUser == null) {
+            anonymousMenu();
+        }
+        
+        if(currentUser != null && currentUser.getRole() == UserRole.ADMIN) {
+            adminMenu();
+        }
+
+        if(currentUser != null && currentUser.getRole() == UserRole.STANDARD ) {
+            standardUserMenu();
+        }
     }
 
     private void anonymousMenu() {

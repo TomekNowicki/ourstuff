@@ -1,6 +1,7 @@
 package pollub.labs.ourstuff.ui.views;
 
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.router.PageTitle;
 
 import pollub.labs.ourstuff.ui.layouts.MainLayout;
@@ -14,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 
 @Route(value = "/", layout = MainLayout.class)
 @PageTitle("OurStuff")
+@AnonymousAllowed
 @RequiredArgsConstructor
 public class HomeView extends VerticalLayout {
 
