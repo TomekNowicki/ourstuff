@@ -8,16 +8,16 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import jakarta.annotation.PostConstruct;
 import com.vaadin.flow.component.html.H1;
 
-import lombok.RequiredArgsConstructor;
 import pollub.labs.ourstuff.ui.ViewMode;
-import pollub.labs.ourstuff.ui.components.UserFormFactory;
+import pollub.labs.ourstuff.ui.components.ItemFormFactory;
+import lombok.RequiredArgsConstructor;
 
 @Route(value = "/", layout = MainLayout.class)
 @PageTitle("OurStuff")
 @RequiredArgsConstructor
 public class HomeView extends VerticalLayout {
 
-    private final UserFormFactory factory;
+    private final ItemFormFactory factory;
 
     @PostConstruct
     public void init() {
