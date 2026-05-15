@@ -1,6 +1,9 @@
 package pollub.labs.ourstuff.service;
 
 import lombok.RequiredArgsConstructor;
+
+import java.util.Arrays;
+
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -44,6 +47,39 @@ public class UserService {
             return null;
         } catch(Exception ex) {
             return null;
+        }
+    }
+
+    public User updateUser(User user, UserFDO userUpdateFDO) {
+    
+        var userEdited = false;
+
+        if(!userUpdateFDO.getPassword().equals(User.PASSWORD_EMPTY)) {
+            user.setPassword(passwordEncoder.encode(userUpdateFDO.getPassword()));
+            userEdited = true;
+        }
+
+        if(!Arrays.equals(user.getPhoto(), userUpdateFDO.getPhoto())){
+            user.setPhoto(userUpdateFDO.getPhoto());
+            userEdited = true;
+        }
+
+        if(!user.getInfo().equals(userUpdateFDO.getInfo())){
+            user.setInfo(userUpdateFDO.getInfo());
+            userEdited = true;
+        }
+
+        if(!userEdited) return user;
+
+        try{
+            return userRepository.save(user);
+
+        } catch(ObjectOptimisticLockingFailureException ex) {
+            return null;
+        } catch (DataIntegrityViolationException ex) {
+            return null;
+        } catch(Exception ex) {
+            return null;                
         }
     }
 }
