@@ -30,6 +30,7 @@ import pollub.labs.ourstuff.config.UiConfiguration;
 import pollub.labs.ourstuff.security.AppSecurityService;
 import pollub.labs.ourstuff.domain.User;
 import pollub.labs.ourstuff.domain.UserRole;
+import pollub.labs.ourstuff.ui.components.AvatarFactory;
 
 @Layout
 @AnonymousAllowed
@@ -40,7 +41,8 @@ public class MainLayout extends AppLayout {
     public MainLayout(
         TranslationProvider translator,
         UiConfiguration uiConfiguration,
-        AppSecurityService securityService
+        AppSecurityService securityService,
+        AvatarFactory avatarFactory
     ) {
 
         currentUser = securityService.getCurrentUser().orElse(null);
@@ -76,6 +78,19 @@ public class MainLayout extends AppLayout {
 
         userPanel.setWidth(null);
         userPanel.setAlignItems(Alignment.END);
+
+        if(currentUser != null) {
+        var logoutIcon = VaadinIcon.SIGN_OUT.create();
+    
+        logoutIcon.addClickListener(
+            click -> UI.getCurrent().navigate(LogoutProcessView.class)
+        );
+
+        userPanel.add(
+            avatarFactory.create(currentUser, false),
+            logoutIcon
+        );
+}
 
         var header = new HorizontalLayout(toolsPanel, titlePanel, userPanel);
 
