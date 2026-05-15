@@ -1,9 +1,7 @@
 package pollub.labs.ourstuff.service;
 
 import lombok.RequiredArgsConstructor;
-
 import java.util.Arrays;
-
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -12,6 +10,7 @@ import pollub.labs.ourstuff.domain.User;
 import pollub.labs.ourstuff.domain.UserFDO;
 import pollub.labs.ourstuff.domain.UserRole;
 import pollub.labs.ourstuff.repository.UserRepository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -81,5 +80,14 @@ public class UserService {
         } catch(Exception ex) {
             return null;                
         }
+    }
+
+    @Transactional(readOnly = false)
+    public User changePassword(User user, String newPassword) {
+    
+        var freshUser = userRepository.findById(user.getId()).orElseThrow();
+        freshUser.setPassword(passwordEncoder.encode(newPassword));
+    
+        return freshUser;
     }
 }

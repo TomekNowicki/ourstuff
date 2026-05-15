@@ -9,9 +9,10 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import jakarta.annotation.PostConstruct;
 import com.vaadin.flow.component.html.H1;
 
-import pollub.labs.ourstuff.ui.ViewMode;
-import pollub.labs.ourstuff.ui.components.ItemFormFactory;
+import pollub.labs.ourstuff.ui.components.PasswordDialogFactory;
+import pollub.labs.ourstuff.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import com.vaadin.flow.component.button.Button;
 
 @Route(value = "/", layout = MainLayout.class)
 @PageTitle("OurStuff")
@@ -19,12 +20,18 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class HomeView extends VerticalLayout {
 
-    private final ItemFormFactory factory;
+    private final PasswordDialogFactory factory;
+    private final UserRepository repository;
 
     @PostConstruct
     public void init() {
         add(new H1("HomeView"));
 
-        add(factory.create(ViewMode.NEW));
+        var bob = repository.findByNameIgnoreCase("Bob").get();
+        
+        add(new Button(
+            "Test",
+            click -> factory.create(bob).open()
+        ));
     }
 }
