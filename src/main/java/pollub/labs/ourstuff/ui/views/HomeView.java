@@ -9,10 +9,15 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import jakarta.annotation.PostConstruct;
 import com.vaadin.flow.component.html.H1;
 
-import pollub.labs.ourstuff.ui.components.PasswordDialogFactory;
+import pollub.labs.ourstuff.ui.components.ItemDialogFactory;
+import pollub.labs.ourstuff.config.RuleConfiguration;
+import pollub.labs.ourstuff.domain.Item;
+import pollub.labs.ourstuff.domain.ItemStatus;
 import pollub.labs.ourstuff.repository.UserRepository;
-import lombok.RequiredArgsConstructor;
 import com.vaadin.flow.component.button.Button;
+import lombok.RequiredArgsConstructor;
+import pollub.labs.ourstuff.ui.ViewMode;
+
 
 @Route(value = "/", layout = MainLayout.class)
 @PageTitle("OurStuff")
@@ -20,18 +25,33 @@ import com.vaadin.flow.component.button.Button;
 @RequiredArgsConstructor
 public class HomeView extends VerticalLayout {
 
-    private final PasswordDialogFactory factory;
+    private final ItemDialogFactory factory;
     private final UserRepository repository;
+    private final RuleConfiguration ruleConfiguration;
 
     @PostConstruct
     public void init() {
         add(new H1("HomeView"));
 
-        var bob = repository.findByNameIgnoreCase("Bob").get();
-        
-        add(new Button(
-            "Test",
-            click -> factory.create(bob).open()
-        ));
+        add(new Button("Test",click -> {
+            
+            var bob = repository.findByNameIgnoreCase("Bob").get();
+
+            var newItem = Item.builder()
+                .owner(bob)
+                .label(null)
+                .photo(null)
+                .details(null)
+                .maxDays(ruleConfiguration.defaultDaysLoad())
+                .status(ItemStatus.AVAILABLE)
+                .build();
+
+            factory.create(
+                ViewMode.NEW,
+                newItem,
+                () -> {}
+            ).open();
+
+        }));
     }
 }
