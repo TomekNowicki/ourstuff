@@ -1,6 +1,9 @@
 package pollub.labs.ourstuff.service;
 
 import lombok.RequiredArgsConstructor;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -11,6 +14,11 @@ import pollub.labs.ourstuff.domain.UserFDO;
 import pollub.labs.ourstuff.domain.UserRole;
 import pollub.labs.ourstuff.repository.UserRepository;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
+import pollub.labs.ourstuff.domain.Rental;
+import pollub.labs.ourstuff.repository.ItemRepository;
+import pollub.labs.ourstuff.repository.RentalRepository;
+import pollub.labs.ourstuff.config.RuleConfiguration;
 
 @Service
 @RequiredArgsConstructor
@@ -18,6 +26,10 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ItemRepository itemRepository;
+    private final RentalRepository rentalRepository;
+    private final RuleConfiguration ruleConfiguration;
+    
     
     public User addNewUser(UserFDO newUserFDO, UserRole userRole) {
 
@@ -90,4 +102,55 @@ public class UserService {
     
         return freshUser;
     }
+
+
+    @Transactional(readOnly = true)
+public boolean hasBookingRights(User user) {
+
+    if(
+        itemRepository.countActiveItemsBy(user) < 
+        ruleConfiguration.minDaysLoan()
+    ){
+        return false;
+    }
+
+    var bookingsCount
+        = rentalRepository.countActiveBookingsBy(user);
+    var borrowsCount
+        = rentalRepository.countActiveRentalsBy(user);
+    
+    if(
+        bookingsCount + borrowsCount >
+        ruleConfiguration.maxBorrowsOrBookings()
+    ){
+        return false;
+    }
+
+    if(borrowsCount == 0) return true;
+
+    List<Rental> allBorrows
+        = rentalRepository.findActiveRentalsBy(user);
+
+    var now = Instant.now();
+
+    var lateBorrowsCount = allBorrows.stream()
+        
+        .filter(rentail -> {
+            
+            var daysSincePickUp = ChronoUnit.DAYS.between(
+                rentail.getPickUp(),
+                now
+            );
+
+            return daysSincePickUp > rentail.getItem().getMaxDays();
+        })
+        .count();
+        
+    if(lateBorrowsCount > ruleConfiguration.maxLateBorrows()){
+        return false;
+    }
+
+    return true;
+}
+    
 }
