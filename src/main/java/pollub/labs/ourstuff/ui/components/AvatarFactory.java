@@ -14,6 +14,7 @@ import pollub.labs.ourstuff.domain.User;
 import pollub.labs.ourstuff.service.ElementService;
 import pollub.labs.ourstuff.service.ImageService;
 import lombok.RequiredArgsConstructor;
+import pollub.labs.ourstuff.domain.Item;
 
 @Component
 @RequiredArgsConstructor
@@ -70,5 +71,25 @@ public class AvatarFactory {
         );
 
         return userAvatar;
+    }
+
+    public Avatar create(Item item, boolean withPopover) {
+        
+        var itemAvatar = new Avatar(
+            item.getLabel(),
+            imageService.toImageSrc(item.getPhoto())
+        );
+
+        if(!withPopover) return itemAvatar;
+
+        var popover = new Popover();
+        popover.setTarget(itemAvatar);
+
+        popover.add(
+            new Image(imageService.toImageSrc(item.getPhoto()),""),
+            new Paragraph(item.getLabel())
+        );
+
+        return itemAvatar;
     }
 }
