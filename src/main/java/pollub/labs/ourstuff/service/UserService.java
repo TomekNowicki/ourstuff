@@ -105,52 +105,52 @@ public class UserService {
 
 
     @Transactional(readOnly = true)
-public boolean hasBookingRights(User user) {
+    public boolean hasBookingRights(User user) {
 
-    if(
-        itemRepository.countActiveItemsBy(user) < 
-        ruleConfiguration.minDaysLoan()
-    ){
-        return false;
-    }
+        if(
+            itemRepository.countActiveItemsBy(user) < 
+            ruleConfiguration.minDaysLoan()
+        ){
+            return false;
+        }
 
-    var bookingsCount
-        = rentalRepository.countActiveBookingsBy(user);
-    var borrowsCount
-        = rentalRepository.countActiveRentalsBy(user);
+        var bookingsCount
+            = rentalRepository.countActiveBookingsBy(user);
+        var borrowsCount
+            = rentalRepository.countActiveRentalsBy(user);
     
-    if(
-        bookingsCount + borrowsCount >
-        ruleConfiguration.maxBorrowsOrBookings()
-    ){
-        return false;
-    }
+        if(
+            bookingsCount + borrowsCount >
+            ruleConfiguration.maxBorrowsOrBookings()
+        ){
+            return false;
+        }
 
-    if(borrowsCount == 0) return true;
+        if(borrowsCount == 0) return true;
 
-    List<Rental> allBorrows
-        = rentalRepository.findActiveRentalsBy(user);
+        List<Rental> allBorrows
+            = rentalRepository.findActiveRentalsBy(user);
 
-    var now = Instant.now();
+        var now = Instant.now();
 
-    var lateBorrowsCount = allBorrows.stream()
+        var lateBorrowsCount = allBorrows.stream()
         
-        .filter(rentail -> {
+            .filter(rentail -> {
             
-            var daysSincePickUp = ChronoUnit.DAYS.between(
-                rentail.getPickUp(),
-                now
-            );
+                var daysSincePickUp = ChronoUnit.DAYS.between(
+                    rentail.getPickUp(),
+                    now
+                );
 
-            return daysSincePickUp > rentail.getItem().getMaxDays();
-        })
-        .count();
+                return daysSincePickUp > rentail.getItem().getMaxDays();
+            })
+            .count();
         
-    if(lateBorrowsCount > ruleConfiguration.maxLateBorrows()){
-        return false;
-    }
+        if(lateBorrowsCount > ruleConfiguration.maxLateBorrows()){
+            return false;
+        }
 
-    return true;
-}
+        return true;
+    }
     
 }
